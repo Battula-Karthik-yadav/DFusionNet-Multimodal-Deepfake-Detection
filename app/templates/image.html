@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Image Deepfake Detection</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      background: radial-gradient(circle at center top, #0a0f1f, #000);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .title {
+      background: linear-gradient(90deg, #00e0ff, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 20px rgba(0, 224, 255, 0.3);
+    }
+
+    .card {
+      background: rgba(20, 20, 35, 0.9);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.08);
+      padding: 2rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 40px rgba(0, 245, 255, 0.3);
+    }
+
+    .upload-label {
+      border: 2px dashed #00e0ff;
+      border-radius: 15px;
+      padding: 40px;
+      display: block;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .upload-label:hover {
+      background: rgba(0, 224, 255, 0.1);
+      border-color: #a855f7;
+    }
+
+    .preview-container {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+    }
+
+    .preview-img {
+      max-width: 300px;
+      border-radius: 15px;
+      box-shadow: 0 0 20px rgba(0, 224, 255, 0.4);
+      display: block;
+    }
+
+    .overlay {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border-radius: 15px;
+      z-index: 10;
+    }
+
+    .spinner {
+      border: 6px solid rgba(255, 255, 255, 0.1);
+      border-top: 6px solid #00e0ff;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .result-real {
+      color: #00ff99;
+      font-weight: bold;
+      text-shadow: 0 0 10px #00ff99;
+    }
+
+    .result-fake {
+      color: #ff3366;
+      font-weight: bold;
+      text-shadow: 0 0 10px #ff3366;
+    }
+
+    .back-button {
+      display: inline-block;
+      margin-bottom: 20px;
+      padding: 8px 16px;
+      background: linear-gradient(90deg, #00e0ff, #a855f7);
+      color: #fff;
+      border-radius: 12px;
+      font-weight: bold;
+      text-decoration: none;
+      box-shadow: 0 0 15px rgba(0, 224, 255, 0.4);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .back-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 25px rgba(0, 224, 255, 0.6);
+    }
+
+    .confidence-bar-bg {
+      width: 100%;
+      background-color: #222;
+      border-radius: 12px;
+      height: 16px;
+      margin: 15px 0;
+    }
+
+    .confidence-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 12px;
+      transition: width 1s ease;
+    }
+
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col items-center justify-center text-center p-6">
+
+  <div class="w-full max-w-xl mx-auto">
+
+    <a href="/" class="back-button">← Back to Portal</a>
+
+    <h1 class="text-5xl font-extrabold mb-6 title">🖼️ Image Deepfake Detection</h1>
+
+    <div class="card w-full">
+      <form id="upload-form" class="space-y-6">
+        <label for="file-upload" class="upload-label text-gray-300">
+          <p class="text-lg mb-2">Click or Drag & Drop an Image</p>
+          <p class="text-sm text-gray-500">(Supported: JPG, PNG)</p>
+        </label>
+        <input id="file-upload" type="file" name="file" accept="image/*" required>
+
+        <div class="preview-container" id="preview-container"></div>
+
+        <button type="submit" class="bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-2 px-6 rounded-full transition">
+          Analyze
+        </button>
+      </form>
+
+      <div id="result" class="mt-6 hidden">
+        <h2 class="text-2xl mb-2 glow-text">Detection Result:</h2>
+        <p id="result-text" class="mb-4"></p>
+
+        <div class="confidence-bar-bg">
+          <div id="confidence-fill" class="confidence-bar-fill"></div>
+        </div>
+
+        <canvas id="pieChart" width="200" height="200"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="mt-16 text-gray-500">
+    © 2025 <span class="text-cyan-400">Deepfake AI Lab</span> | Designed with 💙 by <span class="text-purple-400">Karthik</span>
+  </footer>
+
+  <script>
+    const fileInput = document.getElementById('file-upload');
+    const previewContainer = document.getElementById('preview-container');
+    const form = document.getElementById('upload-form');
+    const resultDiv = document.getElementById('result');
+    const resultText = document.getElementById('result-text');
+    const confidenceFill = document.getElementById('confidence-fill');
+
+    let pieChart;
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          previewContainer.innerHTML = `
+            <img src="${event.target.result}" class="preview-img" alt="Preview Image">
+          `;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = fileInput.files[0];
+      if (!file) return alert('Please upload an image first.');
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      const overlay = document.createElement('div');
+      overlay.className = 'overlay';
+      overlay.innerHTML = `<div class="spinner"></div><p>Analyzing...</p>`;
+      previewContainer.appendChild(overlay);
+
+      const response = await fetch('/image/predict', {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await response.json();
+
+      overlay.remove();
+      resultDiv.classList.remove('hidden');
+
+      // ✅ Handle dynamic result display and chart
+      let confidence = data.confidence || 0;
+      if (confidence <= 1) confidence *= 100;
+      confidence = Math.round(confidence);
+
+      let isFake = (data.label === 'Fake' || data.label === 1);
+      resultText.innerHTML = isFake
+        ? `<span class="result-fake">🚨 Fake Image Detected!</span><br>Confidence: ${confidence}%`
+        : `<span class="result-real">✅ Real Image Detected!</span><br>Confidence: ${confidence}%`;
+
+      confidenceFill.style.width = `${confidence}%`;
+      confidenceFill.style.backgroundColor = isFake ? '#ff3366' : '#00ff99';
+
+      const ctx = document.getElementById('pieChart').getContext('2d');
+      if (pieChart) pieChart.destroy();
+
+      if (isFake) {
+        pieChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Fake', 'Real'],
+            datasets: [{
+              data: [confidence, 100 - confidence],
+              backgroundColor: ['#ff3366', '#00ff99']
+            }]
+          },
+          options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+      } else {
+        pieChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Real', 'Fake'],
+            datasets: [{
+              data: [confidence, 100 - confidence],
+              backgroundColor: ['#00ff99', '#ff3366']
+            }]
+          },
+          options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>

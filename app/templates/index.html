@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deepfake Detection Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: radial-gradient(circle at center top, #0a0f1f, #000);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .title {
+      background: linear-gradient(90deg, #00e0ff, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 30px rgba(0, 224, 255, 0.3);
+    }
+
+    .card {
+      background: rgba(20, 20, 35, 0.9);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.08);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      padding: 1.8rem;
+    }
+
+    .card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 0 40px rgba(0, 245, 255, 0.3);
+    }
+
+    .icon {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 15px;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover .icon {
+      transform: scale(1.1);
+    }
+
+    .glow {
+      text-shadow: 0 0 10px #00f5ff, 0 0 25px #a855f7;
+    }
+
+    .fade-in {
+      animation: fadeIn 1.2s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    footer {
+      margin-top: 60px;
+      color: #aaa;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col items-center justify-center text-center p-6">
+
+  <div class="fade-in">
+    <h1 class="text-6xl md:text-7xl font-extrabold mb-6 title">Deepfake Detection Portal</h1>
+    <p class="text-gray-300 text-lg mb-14 max-w-2xl mx-auto leading-relaxed">
+      AI-powered platform to detect fake <span class="text-cyan-400 font-semibold">images</span>,
+      <span class="text-green-400 font-semibold">audio</span>, and
+      <span class="text-purple-400 font-semibold">videos</span>.
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-10 max-w-6xl mx-auto">
+
+
+      <!-- Image Detection -->
+      <!-- Image Detection -->
+      <a href="/image" class="card">
+        <img class="icon" src="https://img.icons8.com/3d-fluency/512/photo-gallery.png" alt="Image Detection Icon">
+        <h2 class="text-2xl font-bold mb-2 text-cyan-400 glow">Image Detection</h2>
+        <p class="text-gray-400 text-sm leading-snug">
+          Upload an image. Let our neural network detect manipulations, face swaps, and deepfake signs.
+        </p>
+      </a>
+
+
+
+
+      <!-- Audio Detection -->
+      <a href="/audio" class="card">
+        <img class="icon" src="https://img.icons8.com/3d-fluency/512/microphone.png" alt="Audio Detection Icon">
+        <h2 class="text-2xl font-bold mb-2 text-green-400 glow">Audio Detection</h2>
+        <p class="text-gray-400 text-sm leading-snug">
+          Upload a voice clip. Analyze tone, pitch, and waveform to detect AI-generated speech.
+        </p>
+      </a>
+
+      <!-- Video Detection -->
+      <a href="/video" class="card">
+        <img class="icon" src="https://img.icons8.com/3d-fluency/512/clapperboard.png" alt="Video Detection Icon">
+        <h2 class="text-2xl font-bold mb-2 text-purple-400 glow">Video Detection</h2>
+        <p class="text-gray-400 text-sm leading-snug">
+          Upload a video. Detect inconsistencies in facial movements and audio sync using multimodal AI.
+        </p>
+      </a>
+
+    </div>
+
+    <footer class="mt-20 text-gray-500">
+      © 2025 <span class="text-cyan-400">Deepfake AI Lab</span> | Designed with 💙 by <span class="text-purple-400">Karthik</span>
+    </footer>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Video Deepfake Detection</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+  <style>
+    body {
+      background: radial-gradient(circle at center top, #0a0f1f, #000);
+      color: #fff;
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .title {
+      background: linear-gradient(90deg, #00e0ff, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 20px rgba(0, 224, 255, 0.3);
+    }
+
+    .card {
+      background: rgba(20, 20, 35, 0.9);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.08);
+      padding: 2rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 0 40px rgba(0, 245, 255, 0.3);
+    }
+
+    .upload-label {
+      border: 2px dashed #00e0ff;
+      border-radius: 15px;
+      padding: 40px;
+      display: block;
+      text-align: center;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .upload-label:hover {
+      background: rgba(0, 224, 255, 0.1);
+      border-color: #a855f7;
+    }
+
+    .video-preview {
+      margin: 20px auto;
+      display: block;
+      max-width: 100%;
+      border-radius: 12px;
+    }
+
+    .spinner {
+      border: 6px solid rgba(255, 255, 255, 0.1);
+      border-top: 6px solid #00e0ff;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+      margin: 30px auto;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .result-real {
+      color: #00ff99;
+      font-weight: bold;
+      text-shadow: 0 0 10px #00ff99;
+    }
+
+    .result-fake {
+      color: #ff3366;
+      font-weight: bold;
+      text-shadow: 0 0 10px #ff3366;
+    }
+
+    .back-button {
+      display: inline-block;
+      margin-bottom: 20px;
+      padding: 8px 16px;
+      background: linear-gradient(90deg, #00e0ff, #a855f7);
+      color: #fff;
+      border-radius: 12px;
+      font-weight: bold;
+      text-decoration: none;
+      box-shadow: 0 0 15px rgba(0, 224, 255, 0.4);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .back-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 25px rgba(0, 224, 255, 0.6);
+    }
+    .confidence-bar-bg {
+      width: 100%;
+      background-color: #222;
+      border-radius: 12px;
+      height: 16px;
+      margin: 15px 0;
+    }
+
+    .confidence-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 12px;
+      transition: width 1s ease;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col items-center justify-center text-center p-6">
+
+  <div class="w-full max-w-xl mx-auto">
+    <a href="/" class="back-button">← Back to Portal</a>
+
+    <h1 class="text-5xl font-extrabold mb-6 title">🎬 Video Deepfake Detection</h1>
+
+    <div class="card w-full">
+      <form id="upload-form" class="space-y-6">
+        <label for="file-upload" class="upload-label text-gray-300">
+          <p class="text-lg mb-2">Click or Drag & Drop a Video File</p>
+          <p class="text-sm text-gray-500">(Supported: MP4, MOV, AVI, MKV)</p>
+        </label>
+        <input id="file-upload" type="file" name="file" accept="video/*" required hidden>
+        <video id="video-preview" class="video-preview" controls hidden></video>
+        <button type="submit" class="bg-cyan-500 hover:bg-cyan-600 text-white font-bold py-2 px-6 rounded-full transition">
+          Analyze
+        </button>
+      </form>
+
+      <div id="loading" class="hidden">
+        <div class="spinner"></div>
+        <p>Analyzing video... Please wait</p>
+      </div>
+
+      <div id="result" class="mt-6 hidden">
+        <h2 class="text-2xl mb-2">Detection Result:</h2>
+        <p id="result-text"></p>
+        <div class="confidence-bar-bg">
+          <div id="confidence-fill" class="confidence-bar-fill"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="mt-16 text-gray-500">
+    © 2025 <span class="text-cyan-400">Deepfake AI Lab</span> | Designed with 💙 by <span class="text-purple-400">Karthik</span>
+  </footer>
+
+  <script>
+    const fileInput = document.getElementById('file-upload');
+    const videoPreview = document.getElementById('video-preview');
+    const form = document.getElementById('upload-form');
+    const loading = document.getElementById('loading');
+    const resultDiv = document.getElementById('result');
+    const resultText = document.getElementById('result-text');
+    const confidenceFill = document.getElementById('confidence-fill');
+
+
+    // Show preview when file selected
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const url = URL.createObjectURL(file);
+        videoPreview.src = url;
+        videoPreview.hidden = false;
+      } else {
+        videoPreview.hidden = true;
+      }
+    });
+
+    // Handle upload + inference
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = fileInput.files[0];
+      if (!file) return alert('Please upload a video file first.');
+
+      const formData = new FormData();
+      formData.append('file', file);
+
+      loading.classList.remove('hidden');
+      resultDiv.classList.add('hidden');
+
+      try {
+        const response = await fetch('/video/predict', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json().catch(() => ({}));
+        loading.classList.add('hidden');
+        resultDiv.classList.remove('hidden');
+
+        if (!response.ok) {
+          resultText.innerHTML = `<span class="text-red-400">⚠️ ${data.error || 'Server error occurred.'}</span>`;
+          return;
+        }
+        // ✅ Handle dynamic result display and chart
+        const confidence = data.confidence ? data.confidence.toFixed(2) : 'N/A';
+        if (data.label === 'Fake' || data.label === 1) {
+          resultText.innerHTML = `<span class="result-fake">🚨 Fake Video Detected!</span><br>Confidence: ${confidence}%`;
+        } else {
+          resultText.innerHTML = `<span class="result-real">✅ Real Video Detected!</span><br>Confidence: ${confidence}%`;
+        }
+
+        let confidence_s = data.confidence || 0;
+        if (confidence_s <= 1) confidence_s *= 100;
+        confidence_s = Math.round(confidence_s);
+        if (confidence_s <= 1) confidence_s *= 100;
+        confidence_s = Math.round(confidence_s);
+        let isFake = (data.label === 'Fake' || data.label === 1);
+
+        confidenceFill.style.width = `${confidence_s}%`;
+        confidenceFill.style.backgroundColor = isFake ? '#ff3366' : '#00ff99';
+      } catch (err) {
+        loading.classList.add('hidden');
+        resultDiv.classList.remove('hidden');
+        resultText.innerHTML = `<span class="text-red-400">Error: ${err}</span>`;
+      }
+
+    });
+  </script>
+</body>
+</html>
